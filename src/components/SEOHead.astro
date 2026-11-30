@@ -1,0 +1,66 @@
+---
+/**
+ * SEO Head Component
+ * Renders canonical, OG, Twitter, robots meta, and JSON-LD structured data.
+ * Include in every page via the Base layout.
+ */
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, any> | Record<string, any>[];
+}
+
+const {
+  title,
+  description,
+  canonical = Astro.url.href.replace(/\/$/, ''),
+  ogImage = `${Astro.site}images/og-default.png`,
+  ogType = 'website',
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const siteName = 'Local Brand Builder';
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+// Normalize JSON-LD to always be an array
+const jsonLdArray = jsonLd
+  ? Array.isArray(jsonLd) ? jsonLd : [jsonLd]
+  : [];
+---
+
+<!-- Canonical -->
+<link rel="canonical" href={canonical} />
+
+<!-- Robots -->
+<meta name="robots" content={robotsContent} />
+
+<!-- Open Graph -->
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Sitemap reference -->
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+<!-- JSON-LD Structured Data -->
+{jsonLdArray.map((data) => (
+  <script type="application/ld+json" set:html={JSON.stringify(data)} />
+))}

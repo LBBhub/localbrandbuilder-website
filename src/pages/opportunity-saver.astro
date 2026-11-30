@@ -1,8 +1,81 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'Opportunity Saver',
+  description: 'Missed-call text-back and automated review requests for home service businesses. Never miss a sales opportunity from a missed call.',
+  brand: { '@id': 'https://localbrandbuilder.com/#organization' },
+  offers: {
+    '@type': 'Offer',
+    price: '19',
+    priceCurrency: 'USD',
+    priceSpecification: {
+      '@type': 'UnitPriceSpecification',
+      price: '19',
+      priceCurrency: 'USD',
+      billingDuration: 'P1M',
+    },
+    availability: 'https://schema.org/InStock',
+    url: 'https://localbrandbuilder.com/opportunity-saver',
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 14,
+    },
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How fast is Opportunity Saver to set up?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'About two minutes. You sign up, choose your dedicated business phone number, and the system is live. No technical setup, no website changes, no waiting.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do I keep my current phone number?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. You get a new dedicated business number that works alongside your current number. Your existing number stays the same.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What if I want to cancel Opportunity Saver?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Cancel anytime. No contracts, no cancellation fees, no penalties. If it is not working for you, you stop paying. Simple.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What happens after the 14-day free trial?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Your plan continues at $19 per month. You can cancel anytime before the trial ends and you will not be charged.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Can I upgrade later to get more automation features?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Yes. Opportunity Saver is the starting point. Additional features like AI booking, follow-up sequences, and the full MyBookingATM system are available as upgrades when you are ready.',
+      },
+    },
+  ],
+};
 ---
 
-<Base title='Opportunity Saver | Local Brand Builder' description='Never miss another customer call. Automated text-back and review requests for $19/month.' page='opportunity-saver'>
+<Base title='Opportunity Saver | Local Brand Builder' description='Never miss another customer call. Automated text-back and review requests for $19/month.' page='opportunity-saver' jsonLd={[productSchema, faqSchema]}>
 
   <!-- HERO -->
   <section class="hero os-hero">

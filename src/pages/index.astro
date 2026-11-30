@@ -1,7 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': 'https://localbrandbuilder.com/#website',
+  name: 'Local Brand Builder',
+  url: 'https://localbrandbuilder.com',
+  publisher: { '@id': 'https://localbrandbuilder.com/#organization' },
+};
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Opportunity Saver',
+  description: 'Missed-call text-back and automated review requests for home service businesses. Never miss a sales opportunity from a missed call.',
+  provider: { '@id': 'https://localbrandbuilder.com/#organization' },
+  serviceType: 'Marketing Automation',
+  areaServed: { '@type': 'Country', name: 'United States' },
+  offers: {
+    '@type': 'Offer',
+    price: '19',
+    priceCurrency: 'USD',
+    priceSpecification: {
+      '@type': 'UnitPriceSpecification',
+      price: '19',
+      priceCurrency: 'USD',
+      billingDuration: 'P1M',
+    },
+    url: 'https://localbrandbuilder.com/opportunity-saver',
+  },
+};
 ---
-<Base title="Local Brand Builder | Marketing, Growth & Automation for Home Service Businesses" page="home">
+<Base title="Local Brand Builder | Marketing, Growth & Automation for Home Service Businesses" page="home" jsonLd={[websiteSchema, serviceSchema]}>
 
   <!-- ============================================================
        HERO

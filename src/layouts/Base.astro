@@ -1,15 +1,74 @@
 ---
+import SEOHead from '../components/SEOHead.astro';
+
 interface Props {
   title: string;
   description?: string;
   page?: string;
+  ogImage?: string;
+  ogType?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, any> | Record<string, any>[];
 }
 
 const {
   title,
   description = 'Marketing, growth strategy and intelligent automation for home service businesses. Build your brand. Automate your growth.',
-  page = ''
+  page = '',
+  ogImage,
+  ogType,
+  noindex,
+  jsonLd,
 } = Astro.props;
+
+// Default Organization schema (included on every page)
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': 'https://localbrandbuilder.com/#organization',
+  name: 'Local Brand Builder',
+  alternateName: 'Local Brand Builder, LLC',
+  url: 'https://localbrandbuilder.com',
+  logo: 'https://localbrandbuilder.com/images/logo-full-color.svg',
+  description: 'Marketing, growth strategy and intelligent automation for home service businesses.',
+  foundingDate: '2016-04-01',
+  founder: {
+    '@type': 'Person',
+    '@id': 'https://localbrandbuilder.com/about#founder',
+    name: 'Trevor Sines',
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Rochester Hills',
+    addressRegion: 'MI',
+    postalCode: '48309',
+    addressCountry: 'US',
+  },
+  areaServed: {
+    '@type': 'Country',
+    name: 'United States',
+  },
+  serviceType: [
+    'Marketing Strategy',
+    'Business Growth Consulting',
+    'Marketing Automation',
+    'Lead Follow-Up Automation',
+    'Review Management',
+  ],
+  sameAs: [],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    email: 'trevor@localbrandbuilder.com',
+    contactType: 'sales',
+  },
+};
+
+// Merge page-specific JSON-LD with the org schema
+const allJsonLd = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [orgSchema, ...jsonLd]
+    : [orgSchema, jsonLd]
+  : [orgSchema];
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -18,15 +77,34 @@ const {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content={description}>
   <title>{title}</title>
+
+  <SEOHead
+    title={title}
+    description={description}
+    ogImage={ogImage}
+    ogType={ogType}
+    noindex={noindex}
+    jsonLd={allJsonLd}
+  />
+
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'"
+  />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" />
+  </noscript>
 </head>
 <body>
 
-  <!-- Navigation -->
-  <nav class="nav" id="nav">
-    <a href="/" class="nav-logo">
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    <a href="/" class="nav-logo" aria-label="Local Brand Builder home">
       <img src="/images/logo-full-color.svg" alt="Local Brand Builder" width="180" height="36">
     </a>
 
@@ -37,19 +115,17 @@ const {
       <a href="/opportunity-saver" class="btn btn--teal btn--sm nav-cta">Start Free Trial</a>
     </div>
 
-    <button class="nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu">
+    <button class="nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
       <span></span>
       <span></span>
       <span></span>
     </button>
   </nav>
 
-  <!-- Page content -->
   <main>
     <slot />
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <div class="footer-grid">
       <div class="footer-brand">
@@ -61,7 +137,7 @@ const {
         <h4>Company</h4>
         <a href="/about">About</a>
         <a href="/blog">Blog</a>
-        <a href="/contact">Contact</a>
+        <a href="mailto:trevor@localbrandbuilder.com">Contact</a>
       </div>
 
       <div class="footer-col">
@@ -85,12 +161,13 @@ const {
     </div>
   </footer>
 
-  <!-- Mobile nav toggle -->
   <script>
     const toggle = document.getElementById('nav-toggle');
     const links = document.getElementById('nav-links');
     if (toggle && links) {
       toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
         links.classList.toggle('active');
       });
     }
