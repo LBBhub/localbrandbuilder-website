@@ -1,0 +1,8 @@
+# LBB Website – Cloudflare Pages
+
+name = "localbrandbuilder-website"
+compatibility_date = "2026-11-30"
+
+# Pages projects use the [site] bucket for static assets
+[site]
+bucket = "./dist"

@@ -1,0 +1,16 @@
+{
+  "name": "lbb-website",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
+    "@sanity/client": "^8.17.0",
+    "astro": "^7.4.13",
+    "wrangler": "^4.169.1"
+  }
+}

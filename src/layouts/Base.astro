@@ -1,0 +1,103 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  page?: string;
+}
+
+const {
+  title,
+  description = 'Marketing, growth strategy and intelligent automation for home service businesses. Build your brand. Automate your growth.',
+  page = ''
+} = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content={description}>
+  <title>{title}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <a href="/" class="nav-logo">
+      <img src="/images/logo-full-color.svg" alt="Local Brand Builder" width="180" height="36">
+    </a>
+
+    <div class="nav-links" id="nav-links">
+      <a href="/" class:list={[{ active: page === 'home' }]}>Home</a>
+      <a href="/about" class:list={[{ active: page === 'about' }]}>About</a>
+      <a href="/blog" class:list={[{ active: page === 'blog' }]}>Blog</a>
+      <a href="/opportunity-saver" class="btn btn--teal btn--sm nav-cta">Start Free Trial</a>
+    </div>
+
+    <button class="nav-mobile-toggle" id="nav-toggle" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <!-- Page content -->
+  <main>
+    <slot />
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="/images/logo-reverse.svg" alt="Local Brand Builder" width="160" height="32">
+        <p>Marketing, growth strategy and intelligent automation for home service businesses. Build your brand. Automate your growth.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/blog">Blog</a>
+        <a href="/contact">Contact</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Solutions</h4>
+        <a href="/opportunity-saver">Opportunity Saver</a>
+        <a href="/cheat-sheet">AI Cheat Sheet</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <a href="mailto:trevor@localbrandbuilder.com">Email Us</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {new Date().getFullYear()} Local Brand Builder, LLC. All rights reserved.</p>
+      <div class="footer-bottom-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile nav toggle -->
+  <script>
+    const toggle = document.getElementById('nav-toggle');
+    const links = document.getElementById('nav-links');
+    if (toggle && links) {
+      toggle.addEventListener('click', () => {
+        links.classList.toggle('active');
+      });
+    }
+  </script>
+</body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>
