@@ -561,6 +561,7 @@ p {
   .hero {
     min-height: auto;
     padding: 100px var(--section-pad-x) 60px;
+    background: var(--navy);
   }
 
   .hero-stats {

@@ -169,6 +169,10 @@ import Base from '../layouts/Base.astro';
     overflow: hidden;
   }
 
+  .about-hero h1 {
+    color: var(--white);
+  }
+
   .about-hero::after {
     content: '';
     position: absolute;
@@ -184,6 +188,7 @@ import Base from '../layouts/Base.astro';
   @media (max-width: 768px) {
     .about-hero {
       padding: 110px var(--section-pad-x) 60px;
+      background: var(--navy);
     }
   }
 
