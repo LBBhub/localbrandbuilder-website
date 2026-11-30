@@ -23,8 +23,7 @@ import Base from '../layouts/Base.astro';
       <!-- Right: form -->
       <div class="cs-form-card">
         <h3 class="cs-form-heading">Get Your Free Cheat Sheet</h3>
-        <form action="#" method="POST" class="cheat-sheet-form">
-          <!-- TODO: Connect to HighLevel contact creation API -->
+        <form id="cheat-sheet-form" method="POST" class="cheat-sheet-form">
           <div class="cs-form-field">
             <label for="first_name">First Name</label>
             <input type="text" id="first_name" name="first_name" placeholder="Your first name" required>
@@ -39,6 +38,7 @@ import Base from '../layouts/Base.astro';
           </div>
           <button type="submit" class="btn btn--teal btn--lg cs-submit-btn">Send Me the Cheat Sheet</button>
           <p class="cs-privacy-note">We respect your inbox. No spam, unsubscribe anytime.</p>
+          <p class="cs-form-status" id="form-status" aria-live="polite"></p>
         </form>
       </div>
 
@@ -87,6 +87,51 @@ import Base from '../layouts/Base.astro';
       <p class="mx-auto">20+ years of direct response marketing experience. Working with home service businesses every day. This cheat sheet is built from what actually works in the field, not from a textbook.</p>
     </div>
   </section>
+
+  <!-- Form submission handler -->
+  <script>
+    const form = document.getElementById('cheat-sheet-form');
+    const status = document.getElementById('form-status');
+    if (form && status) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+        status.textContent = '';
+        status.className = 'cs-form-status';
+
+        try {
+          const formData = new FormData(form);
+          const data = Object.fromEntries(formData.entries());
+
+          const res = await fetch('/api/cheat-sheet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+
+          const result = await res.json();
+
+          if (res.ok && result.success) {
+            status.textContent = 'Check your email for the AI Cheat Sheet.';
+            status.classList.add('cs-form-success');
+            form.reset();
+          } else {
+            status.textContent = result.error || 'Something went wrong. Please try again.';
+            status.classList.add('cs-form-error');
+          }
+        } catch (err) {
+          status.textContent = 'Something went wrong. Please try again.';
+          status.classList.add('cs-form-error');
+        }
+
+        btn.textContent = originalText;
+        btn.disabled = false;
+      });
+    }
+  </script>
 
 </Base>
 
@@ -276,5 +321,22 @@ import Base from '../layouts/Base.astro';
     .cs-benefits {
       gap: 20px;
     }
+  }
+
+  /* Form status messages */
+  .cs-form-status {
+    font-size: 14px;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  .cs-form-success {
+    color: var(--teal-light);
+    font-weight: 500;
+  }
+
+  .cs-form-error {
+    color: #e53e3e;
+    font-weight: 500;
   }
 </style>
