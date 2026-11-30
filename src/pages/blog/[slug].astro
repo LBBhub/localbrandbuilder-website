@@ -1,0 +1,319 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getAllPostSlugs, getPostBySlug } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  const slugs = await getAllPostSlugs();
+  return slugs.map((s: { slug: string }) => ({
+    params: { slug: s.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const post = await getPostBySlug(slug as string);
+
+if (!post) {
+  return Astro.redirect('/blog');
+}
+
+// Format date
+const pubDate = post.publishedAt
+  ? new Date(post.publishedAt).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    })
+  : '';
+
+// Article schema for SEO/AEO
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.excerpt || '',
+  datePublished: post.publishedAt,
+  dateModified: post.publishedAt,
+  author: {
+    '@type': 'Person',
+    name: post.author || 'Trevor Sines',
+    '@id': 'https://localbrandbuilder.com/about#founder',
+  },
+  publisher: {
+    '@id': 'https://localbrandbuilder.com/#organization',
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `https://localbrandbuilder.com/blog/${post.slug}`,
+  },
+  image: post.imageUrl || undefined,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://localbrandbuilder.com' },
+    { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://localbrandbuilder.com/blog' },
+    { '@type': 'ListItem', position: 3, name: post.title, item: `https://localbrandbuilder.com/blog/${post.slug}` },
+  ],
+};
+
+// Simple portable text renderer (converts Sanity blocks to HTML)
+function renderBody(blocks: any[]): string {
+  if (!blocks || !Array.isArray(blocks)) return '';
+
+  return blocks.map((block: any) => {
+    if (block._type === 'image') {
+      const alt = block.alt || '';
+      const caption = block.caption || '';
+      return `<figure class="post-image"><img src="${block.asset?.url || ''}" alt="${alt}" loading="lazy" />${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`;
+    }
+
+    if (block._type !== 'block' || !block.children) return '';
+
+    const text = block.children.map((child: any) => {
+      let t = child.text || '';
+      if (child.marks?.includes('strong')) t = `<strong>${t}</strong>`;
+      if (child.marks?.includes('em')) t = `<em>${t}</em>`;
+      // Handle links
+      if (child.marks) {
+        for (const mark of child.marks) {
+          const annotation = block.markDefs?.find((m: any) => m._key === mark);
+          if (annotation?.href) {
+            t = `<a href="${annotation.href}">${t}</a>`;
+          }
+        }
+      }
+      return t;
+    }).join('');
+
+    switch (block.style) {
+      case 'h2': return `<h2>${text}</h2>`;
+      case 'h3': return `<h3>${text}</h3>`;
+      case 'h4': return `<h4>${text}</h4>`;
+      case 'blockquote': return `<blockquote>${text}</blockquote>`;
+      default: return `<p>${text}</p>`;
+    }
+  }).join('\n');
+}
+
+const bodyHtml = renderBody(post.body);
+---
+<Base
+  title={`${post.title} | Local Brand Builder`}
+  description={post.excerpt || ''}
+  page="blog"
+  ogImage={post.imageUrl || 'https://localbrandbuilder.com/images/og-blog.png'}
+  ogType="article"
+  jsonLd={[articleSchema, breadcrumbSchema]}
+>
+
+  <!-- Breadcrumb -->
+  <nav class="post-breadcrumb" aria-label="Breadcrumb">
+    <div class="container">
+      <a href="/">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="/blog">Blog</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>{post.title}</span>
+    </div>
+  </nav>
+
+  <!-- Post Header -->
+  <article class="section post-article">
+    <div class="container">
+      <header class="post-header">
+        {post.category && <span class="post-category">{post.category}</span>}
+        <h1>{post.title}</h1>
+        <div class="post-meta">
+          {post.author && <span class="post-author">By {post.author}</span>}
+          {pubDate && <time datetime={post.publishedAt}>{pubDate}</time>}
+        </div>
+      </header>
+
+      {post.imageUrl && (
+        <img
+          class="post-hero-image"
+          src={post.imageUrl}
+          alt={post.title}
+          loading="eager"
+          fetchpriority="high"
+        />
+      )}
+
+      <!-- Post Body -->
+      <div class="post-body" set:html={bodyHtml} />
+
+      <!-- Post Footer -->
+      <footer class="post-footer">
+        <div class="post-footer-cta card">
+          <h3>Stop missing opportunities</h3>
+          <p>Missed-call text-back and automated review requests for home service businesses. Try it free for 14 days.</p>
+          <a href="/opportunity-saver" class="btn btn--teal">Start Your Free Trial</a>
+        </div>
+      </footer>
+    </div>
+  </article>
+
+</Base>
+
+<style>
+  .post-breadcrumb {
+    padding: 100px var(--section-pad-x) 0;
+    font-size: 13px;
+    color: var(--gray-400);
+  }
+
+  .post-breadcrumb a {
+    color: var(--gray-400);
+    transition: color var(--transition);
+  }
+
+  .post-breadcrumb a:hover {
+    color: var(--teal-light);
+  }
+
+  .breadcrumb-sep {
+    margin: 0 8px;
+    color: var(--gray-300);
+  }
+
+  .post-article {
+    padding-top: 32px;
+  }
+
+  .post-header {
+    max-width: 720px;
+    margin-bottom: 40px;
+  }
+
+  .post-category {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 16px;
+  }
+
+  .post-header h1 {
+    margin-bottom: 16px;
+    font-size: clamp(28px, 4vw, 42px);
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 14px;
+    color: var(--gray-400);
+  }
+
+  .post-meta time::before {
+    content: '\00B7';
+    margin-right: 16px;
+  }
+
+  .post-hero-image {
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    border-radius: var(--radius-md);
+    margin-bottom: 40px;
+  }
+
+  .post-body {
+    max-width: 720px;
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .post-body :global(h2) {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 48px;
+    margin-bottom: 16px;
+  }
+
+  .post-body :global(h3) {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 36px;
+    margin-bottom: 12px;
+  }
+
+  .post-body :global(p) {
+    margin-bottom: 20px;
+    max-width: none;
+    color: inherit;
+  }
+
+  .post-body :global(blockquote) {
+    border-left: 3px solid var(--teal-light);
+    padding-left: 20px;
+    margin: 32px 0;
+    font-style: italic;
+    color: var(--gray-500);
+  }
+
+  .post-body :global(a) {
+    color: var(--teal-light);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .post-body :global(a:hover) {
+    color: var(--blue-end);
+  }
+
+  .post-body :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .post-body :global(figure) {
+    margin: 32px 0;
+  }
+
+  .post-body :global(figure img) {
+    width: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  .post-body :global(figcaption) {
+    font-size: 13px;
+    color: var(--gray-400);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .post-footer {
+    max-width: 720px;
+    margin-top: 64px;
+    padding-top: 48px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .post-footer-cta {
+    text-align: center;
+    padding: 40px;
+  }
+
+  .post-footer-cta h3 {
+    margin-bottom: 12px;
+  }
+
+  .post-footer-cta p {
+    margin-bottom: 24px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+</style>
