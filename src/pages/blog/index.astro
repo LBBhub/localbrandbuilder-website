@@ -1,5 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { getBlogPosts } from '../../lib/sanity';
+
+const posts = await getBlogPosts();
 ---
 <Base title='Blog | Local Brand Builder' page='blog' description='Practical marketing insights for home service businesses. No fluff, no hype, just what works.' ogImage='https://localbrandbuilder.com/images/og-blog.png'>
 
@@ -14,61 +17,42 @@ import Base from '../../layouts/Base.astro';
     </div>
   </section>
 
-  <!-- Blog Post Grid -->
-  <!-- PLACEHOLDER: These cards are static placeholders. Replace with dynamic posts from Sanity CMS when connected. -->
+  <!-- Blog Post Grid — dynamic from Sanity CMS -->
   <section class="section">
     <div class="container">
-      <div class="grid grid--3">
-
-        <!-- PLACEHOLDER CARD 1 — Replace with Sanity post -->
-        <a href="#" class="card blog-card">
-          <div class="blog-card__image" style="background: linear-gradient(135deg, var(--blue-start), var(--blue-end));">
-            <span class="blog-card__category">Lead Management</span>
-          </div>
-          <div class="blog-card__body">
-            <h3 class="blog-card__title">Why More Leads Won't Fix Your Follow-Up Problem</h3>
-            <p class="blog-card__excerpt">Most home service businesses don't have a lead problem. They have a follow-up problem. Here's how to tell the difference and what to do about it.</p>
-            <div class="blog-card__meta">
-              <time datetime="2026-11-18">November 18, 2026</time>
-              <span class="btn btn--ghost">Read more</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- PLACEHOLDER CARD 2 — Replace with Sanity post -->
-        <a href="#" class="card blog-card">
-          <div class="blog-card__image" style="background: linear-gradient(135deg, var(--teal-start), var(--teal-end));">
-            <span class="blog-card__category">Revenue</span>
-          </div>
-          <div class="blog-card__body">
-            <h3 class="blog-card__title">The Real Cost of Missed Calls for Home Service Businesses</h3>
-            <p class="blog-card__excerpt">Every missed call is a missed job. We break down what unanswered calls actually cost you in revenue, reputation and repeat business.</p>
-            <div class="blog-card__meta">
-              <time datetime="2026-11-11">November 11, 2026</time>
-              <span class="btn btn--ghost">Read more</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- PLACEHOLDER CARD 3 — Replace with Sanity post -->
-        <a href="#" class="card blog-card">
-          <div class="blog-card__image" style="background: linear-gradient(135deg, #132B5E, #1D3BDB);">
-            <span class="blog-card__category">AI</span>
-          </div>
-          <div class="blog-card__body">
-            <h3 class="blog-card__title">AI for Small Business: What Actually Works (and What's Hype)</h3>
-            <p class="blog-card__excerpt">AI tools are everywhere, but most aren't built for a 10-person plumbing company. Here's what's worth your time right now and what you can skip.</p>
-            <div class="blog-card__meta">
-              <time datetime="2026-11-04">November 4, 2026</time>
-              <span class="btn btn--ghost">Read more</span>
-            </div>
-          </div>
-        </a>
-
-      </div>
+      {posts.length === 0 ? (
+        <p class="no-posts">No posts yet. Check back soon.</p>
+      ) : (
+        <div class="grid grid--3">
+          {posts.map((post: any) => {
+            const pubDate = post.publishedAt
+              ? new Date(post.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+              : '';
+            return (
+              <a href={`/blog/${post.slug}`} class="card blog-card">
+                <div
+                  class="blog-card__image"
+                  style={post.imageUrl
+                    ? `background-image: url('${post.imageUrl}'); background-size: cover; background-position: center;`
+                    : `background: linear-gradient(135deg, var(--blue-start), var(--blue-end));`}
+                >
+                  {post.category && <span class="blog-card__category">{post.category}</span>}
+                </div>
+                <div class="blog-card__body">
+                  <h3 class="blog-card__title">{post.title}</h3>
+                  {post.excerpt && <p class="blog-card__excerpt">{post.excerpt}</p>}
+                  <div class="blog-card__meta">
+                    {pubDate && <time datetime={post.publishedAt}>{pubDate}</time>}
+                    <span class="btn btn--ghost">Read more</span>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      )}
     </div>
   </section>
-  <!-- END PLACEHOLDER BLOG CARDS -->
 
 </Base>
 
@@ -90,6 +74,12 @@ import Base from '../../layouts/Base.astro';
     line-height: 1.7;
     color: var(--text-on-dark-muted);
     max-width: 560px;
+  }
+
+  .no-posts {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 48px 0;
   }
 
   /* --- Blog Cards --- */
