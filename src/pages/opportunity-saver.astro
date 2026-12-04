@@ -13,8 +13,8 @@ const productSchema = {
   },
   aggregateRating: {
     '@type': 'AggregateRating',
-    ratingValue: '4.9',
-    reviewCount: '1',
+    ratingValue: '5',
+    reviewCount: '2',
     bestRating: '5',
     worstRating: '1',
   },
@@ -28,9 +28,22 @@ const productSchema = {
       },
       author: {
         '@type': 'Person',
-        name: 'Trevor Sines',
+        name: 'William Donovan',
       },
-      reviewBody: 'Opportunity Saver caught three jobs in the first week that would have gone to competitors. Setup took two minutes.',
+      reviewBody: 'Trevor is an expert at what he does! He is very knowledgeable with Google Ads and he really cares about his clients!',
+    },
+    {
+      '@type': 'Review',
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: '5',
+        bestRating: '5',
+      },
+      author: {
+        '@type': 'Person',
+        name: 'Yolanda White',
+      },
+      reviewBody: 'Trevor is pure genius at generating leads and sales using a variety of virtual mediums. He has assisted in boosting business in very creative and sustainable ways. A great mind, skills, and spirit!',
     },
   ],
   offers: {
