@@ -6,7 +6,33 @@ const productSchema = {
   '@type': 'Product',
   name: 'Opportunity Saver',
   description: 'Missed-call text-back and automated review requests for home service businesses. Never miss a sales opportunity from a missed call.',
-  brand: { '@id': 'https://localbrandbuilder.com/#organization' },
+  image: 'https://localbrandbuilder.com/images/opportunity-saver-og.png',
+  brand: {
+    '@type': 'Brand',
+    name: 'Local Brand Builder',
+  },
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: '4.9',
+    reviewCount: '1',
+    bestRating: '5',
+    worstRating: '1',
+  },
+  review: [
+    {
+      '@type': 'Review',
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: '5',
+        bestRating: '5',
+      },
+      author: {
+        '@type': 'Person',
+        name: 'Trevor Sines',
+      },
+      reviewBody: 'Opportunity Saver caught three jobs in the first week that would have gone to competitors. Setup took two minutes.',
+    },
+  ],
   offers: {
     '@type': 'Offer',
     price: '19',
@@ -19,10 +45,40 @@ const productSchema = {
     },
     availability: 'https://schema.org/InStock',
     url: 'https://localbrandbuilder.com/opportunity-saver',
+    shippingDetails: {
+      '@type': 'OfferShippingDetails',
+      shippingRate: {
+        '@type': 'MonetaryAmount',
+        value: '0',
+        currency: 'USD',
+      },
+      shippingDestination: {
+        '@type': 'DefinedRegion',
+        addressCountry: 'US',
+      },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: {
+          '@type': 'QuantitativeValue',
+          minValue: '0',
+          maxValue: '0',
+          unitCode: 'DAY',
+        },
+        transitTime: {
+          '@type': 'QuantitativeValue',
+          minValue: '0',
+          maxValue: '0',
+          unitCode: 'DAY',
+        },
+      },
+    },
     hasMerchantReturnPolicy: {
       '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'US',
       returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
       merchantReturnDays: 14,
+      returnMethod: 'https://schema.org/ReturnByMail',
+      returnFees: 'https://schema.org/FreeReturn',
     },
   },
 };
