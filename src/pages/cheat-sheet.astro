@@ -36,6 +36,18 @@ import Base from '../layouts/Base.astro';
             <label for="business_name">Business Name <span class="cs-optional">(optional)</span></label>
             <input type="text" id="business_name" name="business_name" placeholder="Your company name">
           </div>
+          <div class="cs-form-field">
+            <label for="phone">Phone <span class="cs-optional">(optional)</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="(555) 123-4567">
+          </div>
+          <div class="cs-consent-wrap" id="consent-wrap" style="display:none;">
+            <label class="cs-consent-label">
+              <input type="checkbox" id="sms_consent" name="sms_consent" class="cs-consent-checkbox">
+              <span class="cs-consent-text">By providing your phone number, you agree to receive text messages from Local Brand Builder, including automated messages and AI-assisted communications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out. View our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.</span>
+            </label>
+          </div>
+          <input type="hidden" id="consent_timestamp" name="consent_timestamp">
+          <input type="hidden" id="consent_text" name="consent_text">
           <button type="submit" class="btn btn--teal btn--lg cs-submit-btn">Send Me the Cheat Sheet</button>
           <p class="cs-privacy-note">We respect your inbox. No spam, unsubscribe anytime.</p>
           <p class="cs-form-status" id="form-status" aria-live="polite"></p>
@@ -92,19 +104,56 @@ import Base from '../layouts/Base.astro';
   <script>
     const form = document.getElementById('cheat-sheet-form');
     const status = document.getElementById('form-status');
+    const phoneInput = document.getElementById('phone');
+    const consentWrap = document.getElementById('consent-wrap');
+    const consentCheckbox = document.getElementById('sms_consent');
+    const consentTimestampField = document.getElementById('consent_timestamp');
+    const consentTextField = document.getElementById('consent_text');
+
+    // Show/hide consent checkbox based on phone field value
+    if (phoneInput && consentWrap) {
+      phoneInput.addEventListener('input', () => {
+        const hasPhone = phoneInput.value.trim().length > 0;
+        consentWrap.style.display = hasPhone ? 'block' : 'none';
+        if (!hasPhone && consentCheckbox) {
+          consentCheckbox.checked = false;
+        }
+      });
+    }
+
+    const CONSENT_LANG = 'By providing your phone number, you agree to receive text messages from Local Brand Builder, including automated messages and AI-assisted communications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out. View our Privacy Policy and Terms of Service.';
+
     if (form && status) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = form.querySelector('button[type="submit"]');
         const originalText = btn.textContent;
+
+        const hasPhone = phoneInput && phoneInput.value.trim().length > 0;
+
+        // If phone is provided, consent checkbox must be checked
+        if (hasPhone && consentCheckbox && !consentCheckbox.checked) {
+          status.textContent = 'Please agree to receive text messages to continue.';
+          status.className = 'cs-form-status cs-form-error';
+          return;
+        }
+
         btn.textContent = 'Sending...';
         btn.disabled = true;
         status.textContent = '';
         status.className = 'cs-form-status';
 
+        // Populate hidden consent fields
+        if (hasPhone && consentTimestampField && consentTextField) {
+          consentTimestampField.value = new Date().toISOString();
+          consentTextField.value = CONSENT_LANG;
+        }
+
         try {
           const formData = new FormData(form);
           const data = Object.fromEntries(formData.entries());
+          // Remove the checkbox value itself; API uses the hidden fields
+          delete data.sms_consent;
 
           const res = await fetch('/api/cheat-sheet', {
             method: 'POST',
@@ -118,6 +167,7 @@ import Base from '../layouts/Base.astro';
             status.textContent = 'Check your email for the AI Cheat Sheet.';
             status.classList.add('cs-form-success');
             form.reset();
+            consentWrap.style.display = 'none';
           } else {
             status.textContent = result.error || 'Something went wrong. Please try again.';
             status.classList.add('cs-form-error');
@@ -321,6 +371,41 @@ import Base from '../layouts/Base.astro';
     .cs-benefits {
       gap: 20px;
     }
+  }
+
+  /* --- Consent checkbox --- */
+  .cs-consent-wrap {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--off-white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+  }
+
+  .cs-consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .cs-consent-checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--teal-light);
+  }
+
+  .cs-consent-text {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--gray-600);
+  }
+
+  .cs-consent-text a {
+    color: var(--teal-light);
+    text-decoration: underline;
   }
 
   /* Form status messages */

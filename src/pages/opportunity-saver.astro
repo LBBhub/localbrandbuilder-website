@@ -155,7 +155,7 @@ const faqSchema = {
         Right now, missed calls are costing you jobs. When a customer calls and no one picks up, they don't wait. They call the next contractor on the list.
       </p>
       <div class="hero-actions animate-in delay-3">
-        <a href="https://mybookingatm.com/opp-saver" class="btn btn--teal btn--lg">Start Your Free Trial</a>
+        <a href="#signup" class="btn btn--teal btn--lg">Start Your Free Trial</a>
         <div class="os-price-badge">
           <span class="os-price-badge__amount">$19/mo</span>
           <span class="os-price-badge__trial">14-Day Free Trial</span>
@@ -313,7 +313,7 @@ const faqSchema = {
           <li>Real-time notifications</li>
           <li>Cancel anytime</li>
         </ul>
-        <a href="https://mybookingatm.com/opp-saver" class="btn btn--teal btn--lg">Start Your Free Trial</a>
+        <a href="#signup" class="btn btn--teal btn--lg">Start Your Free Trial</a>
         <p class="os-pricing-card__note">No setup fees. No contracts. No long-term commitment.</p>
       </div>
     </div>
@@ -352,17 +352,112 @@ const faqSchema = {
     </div>
   </section>
 
-  <!-- FINAL CTA -->
+  <!-- FINAL CTA + SIGNUP FORM -->
   <section class="section os-final-cta" id="signup">
     <div class="container text-center">
       <h2 class="animate-in">Start your 14-day free trial.</h2>
-      <p class="mx-auto animate-in delay-1">Stop losing customers to missed calls. In 2 minutes, you'll have a dedicated business number, automated text-back, and review requests working for you.</p>
-      <div class="os-final-cta__actions animate-in delay-2">
-        <a href="https://mybookingatm.com/opp-saver" class="btn btn--teal btn--lg">Start Your Free Trial</a>
-        <p class="os-final-cta__subtext">$19/mo after your 14-day trial. Cancel anytime.</p>
+      <p class="mx-auto animate-in delay-1">Stop losing customers to missed calls. Fill out the form below and you'll be up and running in 2 minutes.</p>
+
+      <div class="os-signup-card animate-in delay-2">
+        <form id="os-signup-form" method="POST" class="os-signup-form">
+          <div class="os-form-row">
+            <div class="os-form-field">
+              <label for="os_first_name">First Name</label>
+              <input type="text" id="os_first_name" name="first_name" placeholder="First name" required>
+            </div>
+            <div class="os-form-field">
+              <label for="os_last_name">Last Name</label>
+              <input type="text" id="os_last_name" name="last_name" placeholder="Last name" required>
+            </div>
+          </div>
+          <div class="os-form-field">
+            <label for="os_email">Email</label>
+            <input type="email" id="os_email" name="email" placeholder="you@yourbusiness.com" required>
+          </div>
+          <div class="os-form-field">
+            <label for="os_phone">Phone</label>
+            <input type="tel" id="os_phone" name="phone" placeholder="(555) 123-4567" required>
+          </div>
+          <div class="os-consent-wrap">
+            <label class="os-consent-label">
+              <input type="checkbox" id="os_sms_consent" name="sms_consent" class="os-consent-checkbox" required>
+              <span class="os-consent-text">By providing your phone number, you agree to receive text messages and phone calls from Local Brand Builder, including automated messages, missed-call notifications, appointment reminders, review requests, and AI-assisted communications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out. View our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.</span>
+            </label>
+          </div>
+          <input type="hidden" id="os_consent_timestamp" name="consent_timestamp">
+          <input type="hidden" id="os_consent_text" name="consent_text">
+          <button type="submit" class="btn btn--teal btn--lg os-submit-btn">Start Your Free Trial</button>
+          <p class="os-form-subtext">$19/mo after your 14-day trial. Cancel anytime.</p>
+          <p class="os-form-status" id="os-form-status" aria-live="polite"></p>
+        </form>
       </div>
     </div>
   </section>
+
+  <!-- Form submission handler -->
+  <script>
+    const form = document.getElementById('os-signup-form');
+    const status = document.getElementById('os-form-status');
+    const consentCheckbox = document.getElementById('os_sms_consent');
+    const consentTimestampField = document.getElementById('os_consent_timestamp');
+    const consentTextField = document.getElementById('os_consent_text');
+
+    const CONSENT_LANG = 'By providing your phone number, you agree to receive text messages and phone calls from Local Brand Builder, including automated messages, missed-call notifications, appointment reminders, review requests, and AI-assisted communications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out. View our Privacy Policy and Terms of Service.';
+
+    if (form && status) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const originalText = btn.textContent;
+
+        if (consentCheckbox && !consentCheckbox.checked) {
+          status.textContent = 'Please agree to receive text messages to continue.';
+          status.className = 'os-form-status os-form-error';
+          return;
+        }
+
+        btn.textContent = 'Signing up...';
+        btn.disabled = true;
+        status.textContent = '';
+        status.className = 'os-form-status';
+
+        // Populate hidden consent fields
+        if (consentTimestampField && consentTextField) {
+          consentTimestampField.value = new Date().toISOString();
+          consentTextField.value = CONSENT_LANG;
+        }
+
+        try {
+          const formData = new FormData(form);
+          const data = Object.fromEntries(formData.entries());
+          delete data.sms_consent;
+
+          const res = await fetch('/api/opportunity-saver', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+
+          const result = await res.json();
+
+          if (res.ok && result.success) {
+            status.textContent = 'You are signed up! Redirecting...';
+            status.classList.add('os-form-success');
+            form.reset();
+          } else {
+            status.textContent = result.error || 'Something went wrong. Please try again.';
+            status.classList.add('os-form-error');
+          }
+        } catch (err) {
+          status.textContent = 'Something went wrong. Please try again.';
+          status.classList.add('os-form-error');
+        }
+
+        btn.textContent = originalText;
+        btn.disabled = false;
+      });
+    }
+  </script>
 
 </Base>
 
@@ -670,6 +765,123 @@ const faqSchema = {
     max-width: none;
   }
 
+  /* --- Signup form card --- */
+  .os-signup-card {
+    max-width: 520px;
+    margin: 32px auto 0;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    text-align: left;
+  }
+
+  .os-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .os-form-field {
+    margin-bottom: 20px;
+  }
+
+  .os-form-field label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-600);
+    margin-bottom: 6px;
+  }
+
+  .os-form-field input {
+    display: block;
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 15px;
+    padding: 12px 16px;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    background: var(--off-white);
+    color: var(--navy);
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .os-form-field input::placeholder {
+    color: var(--gray-400);
+  }
+
+  .os-form-field input:focus {
+    outline: none;
+    border-color: var(--teal-light);
+    box-shadow: 0 0 0 3px rgba(0, 169, 143, 0.15);
+  }
+
+  .os-consent-wrap {
+    margin-bottom: 20px;
+    padding: 16px;
+    background: var(--off-white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+  }
+
+  .os-consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .os-consent-checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--teal-light);
+  }
+
+  .os-consent-text {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--gray-600);
+  }
+
+  .os-consent-text a {
+    color: var(--teal-light);
+    text-decoration: underline;
+  }
+
+  .os-submit-btn {
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  .os-form-subtext {
+    font-size: 13px;
+    color: var(--gray-400);
+    text-align: center;
+    margin-top: 14px;
+    max-width: 100%;
+  }
+
+  .os-form-status {
+    font-size: 14px;
+    text-align: center;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  .os-form-success {
+    color: var(--teal-light);
+    font-weight: 500;
+  }
+
+  .os-form-error {
+    color: #e53e3e;
+    font-weight: 500;
+  }
+
   /* --- Final CTA --- */
   .os-final-cta {
     background: var(--gradient-hero);
@@ -686,17 +898,6 @@ const faqSchema = {
     font-size: 18px;
     line-height: 1.7;
     max-width: 560px;
-  }
-
-  .os-final-cta__actions {
-    margin-top: 36px;
-  }
-
-  .os-final-cta__subtext {
-    margin-top: 16px;
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.5);
-    max-width: none;
   }
 
   /* --- Responsive --- */
@@ -725,6 +926,15 @@ const faqSchema = {
 
     .os-pricing-card {
       padding: 36px 28px;
+    }
+
+    .os-signup-card {
+      padding: 28px 24px;
+    }
+
+    .os-form-row {
+      grid-template-columns: 1fr;
+      gap: 0;
     }
 
     .os-step {
