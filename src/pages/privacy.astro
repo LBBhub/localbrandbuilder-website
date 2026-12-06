@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://localbrandbuilder.com' },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: 'https://localbrandbuilder.com/privacy' },
+  ],
+};
+---
+<Base title="Privacy Policy | Local Brand Builder" description="Privacy Policy for Local Brand Builder, LLC. How we collect, use, and protect your information." page="privacy" noindex={true} jsonLd={[breadcrumbSchema]}>
+
+<section class="legal-page">
+  <div class="container">
+    <h1>Privacy Policy</h1>
+    <p class="last-updated">Last updated: 2026</p>
+
+    <h2>Who We Are</h2>
+    <p>Local Brand Builder, LLC ("we," "us," or "our") operates this website and provides marketing, automation, and lead generation services for home service businesses. This page informs you of our policies regarding the collection, use, and disclosure of personal information when you use our services.</p>
+
+    <h2>Information We Collect</h2>
+    <p>We may collect the following types of information:</p>
+    <ul>
+      <li>Name</li>
+      <li>Phone number</li>
+      <li>Email address</li>
+      <li>Business name and service area</li>
+      <li>Information you provide when contacting us</li>
+    </ul>
+
+    <h2>How We Use Your Information</h2>
+    <p>We use the information we collect to:</p>
+    <ul>
+      <li>Respond to your inquiries and service requests</li>
+      <li>Send appointment reminders and service updates</li>
+      <li>Send post-service follow-up messages including review requests</li>
+      <li>Send missed-call text-back notifications</li>
+      <li>Deliver lead magnets and educational content you requested</li>
+      <li>Improve our services</li>
+    </ul>
+
+    <h2>Text Messaging</h2>
+    <p>By providing your phone number and consenting to receive text messages, you agree to receive non-marketing text messages from Local Brand Builder, LLC, including missed-call responses, review requests, appointment reminders, and service follow-up messages. Message frequency may vary. Message and data rates may apply. Text HELP for assistance. Reply STOP to opt out at any time.</p>
+
+    <h2>Third-Party Sharing</h2>
+    <p>No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Information sharing to subcontractors in support services, such as customer service, is permitted. All other use case categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.</p>
+
+    <h2>Data Security</h2>
+    <p>We take reasonable measures to protect your personal information. However, no method of transmission over the Internet or electronic storage is 100% secure.</p>
+
+    <h2>Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page.</p>
+
+    <h2>Contact Us</h2>
+    <p>If you have any questions about this Privacy Policy, please contact us:</p>
+    <p>
+      Phone: (248) 599-0060<br>
+      Email: trevor@localbrandbuilder.com
+    </p>
+    <p>
+      Local Brand Builder, LLC<br>
+      Rochester Hills, MI 48309
+    </p>
+  </div>
+</section>
+</Base>
+
+<style>
+  .legal-page {
+    padding: 80px 0 60px;
+  }
+  .legal-page .container {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .legal-page h1 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .last-updated {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 40px;
+  }
+  .legal-page h2 {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--navy);
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+  .legal-page p, .legal-page li {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #333;
+  }
+  .legal-page ul {
+    padding-left: 24px;
+    margin-bottom: 16px;
+  }
+  .legal-page li {
+    margin-bottom: 6px;
+  }
+</style>

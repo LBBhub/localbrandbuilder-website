@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://localbrandbuilder.com' },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: 'https://localbrandbuilder.com/terms' },
+  ],
+};
+---
+<Base title="Terms of Service | Local Brand Builder" description="Terms of Service for Local Brand Builder, LLC. Text messaging terms, opt-out instructions, and service agreement." page="terms" noindex={true} jsonLd={[breadcrumbSchema]}>
+
+<section class="legal-page">
+  <div class="container">
+    <h1>Terms of Service</h1>
+    <p class="last-updated">Last updated: 2026</p>
+
+    <h2>Business Identity</h2>
+    <p>Local Brand Builder, LLC provides marketing, automation, and lead generation services for home service businesses. By using our services or communicating with us via phone or text message, you agree to these terms.</p>
+
+    <h2>Text Messaging Terms</h2>
+    <p>When you provide your phone number and consent to receive text messages from Local Brand Builder, LLC, you may receive non-marketing messages including missed-call text-back notifications, review requests, appointment reminders, and post-service follow-up messages.</p>
+
+    <h2>Opt-Out</h2>
+    <p>You can cancel the SMS service at any time. Just text "STOP" to the number that messaged you. After you send the SMS message "STOP" to us, we will send you an SMS message to confirm that you have been unsubscribed. After this, you will no longer receive SMS messages from us. If you want to join again, just sign up as you did the first time and we will start sending SMS messages to you again.</p>
+
+    <h2>Help</h2>
+    <p>If you are experiencing issues with the messaging program, you can reply with the keyword HELP for more assistance, or you can get help directly at trevor@localbrandbuilder.com.</p>
+
+    <h2>Message Frequency</h2>
+    <p>Message and data rates may apply for any messages sent to you from us and to us from you. Message frequency varies based on your interaction with our services. If you have any questions about your text plan or data plan, it is best to contact your wireless provider.</p>
+
+    <h2>Carrier Liability</h2>
+    <p>Carriers are not liable for delayed or undelivered messages.</p>
+
+    <h2>Privacy</h2>
+    <p>If you have any questions regarding privacy, please read our <a href="/privacy">privacy policy</a>.</p>
+
+    <h2>Contact Us</h2>
+    <p>
+      Local Brand Builder, LLC<br>
+      Rochester Hills, MI 48309<br>
+      Phone: (248) 599-0060<br>
+      Email: trevor@localbrandbuilder.com
+    </p>
+  </div>
+</section>
+</Base>
+
+<style>
+  .legal-page {
+    padding: 80px 0 60px;
+  }
+  .legal-page .container {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .legal-page h1 {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .last-updated {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 40px;
+  }
+  .legal-page h2 {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    color: var(--navy);
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+  .legal-page p, .legal-page li {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #333;
+  }
+  .legal-page a {
+    color: var(--teal-text, #00A98F);
+    text-decoration: underline;
+  }
+</style>
