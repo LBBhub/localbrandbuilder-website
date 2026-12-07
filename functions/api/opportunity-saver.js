@@ -33,7 +33,7 @@ export async function onRequestPost(context) {
   try {
     // --- Parse form data ---
     const contentType = request.headers.get('Content-Type') || '';
-    let firstName, lastName, email, phone, consentTimestamp, consentText;
+    let firstName, lastName, email, phone, consentTimestamp, consentText, marketingConsentTimestamp, marketingConsentText;
 
     if (
       contentType.includes('application/x-www-form-urlencoded') ||
@@ -46,6 +46,8 @@ export async function onRequestPost(context) {
       phone = fd.get('phone')?.toString().trim();
       consentTimestamp = fd.get('consent_timestamp')?.toString().trim();
       consentText = fd.get('consent_text')?.toString().trim();
+      marketingConsentTimestamp = fd.get('marketing_consent_timestamp')?.toString().trim();
+      marketingConsentText = fd.get('marketing_consent_text')?.toString().trim();
     } else if (contentType.includes('application/json')) {
       const body = await request.json();
       firstName = body.first_name?.trim();
@@ -54,6 +56,8 @@ export async function onRequestPost(context) {
       phone = body.phone?.trim();
       consentTimestamp = body.consent_timestamp?.trim();
       consentText = body.consent_text?.trim();
+      marketingConsentTimestamp = body.marketing_consent_timestamp?.trim();
+      marketingConsentText = body.marketing_consent_text?.trim();
     } else {
       return new Response(
         JSON.stringify({ error: 'Unsupported content type' }),
@@ -107,7 +111,7 @@ export async function onRequestPost(context) {
       source: 'website-opportunity-saver-form',
     };
 
-    // Only write consent custom fields when consent was given
+    // Only write service consent custom fields when consent was given
     if (consentTimestamp && consentText) {
       contactPayload.customFields = [
         { key: 'sms_consent_date', field_value: consentTimestamp },
@@ -116,6 +120,17 @@ export async function onRequestPost(context) {
         { key: 'sms_consent_method', field_value: 'checkbox' },
         { key: 'sms_consent_ip', field_value: ip },
       ];
+    }
+
+    // Add marketing consent fields if the optional checkbox was checked
+    if (marketingConsentTimestamp && marketingConsentText) {
+      const mktFields = [
+        { key: 'sms_marketing_consent_date', field_value: marketingConsentTimestamp },
+        { key: 'sms_marketing_consent_source', field_value: 'https://localbrandbuilder.com/opportunity-saver' },
+        { key: 'sms_marketing_consent_text', field_value: marketingConsentText },
+        { key: 'sms_marketing_consent_method', field_value: 'checkbox' },
+      ];
+      contactPayload.customFields = [...(contactPayload.customFields || []), ...mktFields];
     }
 
     const upsertRes = await fetch(`${GHL_BASE}/contacts/upsert`, {
@@ -136,10 +151,14 @@ export async function onRequestPost(context) {
     // --- 2. Add tags via dedicated endpoint ---
     if (contactId) {
       try {
+        const tags = ['opportunity-saver', 'free-trial', 'website'];
+        if (marketingConsentTimestamp && marketingConsentText) {
+          tags.push('marketing-consent');
+        }
         await fetch(`${GHL_BASE}/contacts/${contactId}/tags`, {
           method: 'POST',
           headers: ghlHeaders(token),
-          body: JSON.stringify({ tags: ['opportunity-saver', 'free-trial', 'website'] }),
+          body: JSON.stringify({ tags }),
         });
       } catch (tagErr) {
         console.error('Add tags error:', tagErr);
