@@ -380,8 +380,8 @@ const faqSchema = {
           </div>
           <div class="os-consent-wrap">
             <label class="os-consent-label">
-              <input type="checkbox" id="os_sms_consent" name="sms_consent" class="os-consent-checkbox" required>
-              <span class="os-consent-text">By providing your phone number, you agree to receive text messages and phone calls from Local Brand Builder, including automated messages, missed-call notifications, appointment reminders, review requests, and AI-assisted communications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out. View our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>.</span>
+              <input type="checkbox" id="os_sms_consent" name="sms_consent" class="os-consent-checkbox">
+              <span class="os-consent-text">By checking this box, you agree to receive text messages and phone calls from Local Brand Builder, including automated messages, missed-call notifications, appointment reminders, review requests, and AI-assisted communications. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms of Service</a>. Consent is not a condition of purchase.</span>
             </label>
           </div>
           <input type="hidden" id="os_consent_timestamp" name="consent_timestamp">
@@ -402,7 +402,7 @@ const faqSchema = {
     const consentTimestampField = document.getElementById('os_consent_timestamp');
     const consentTextField = document.getElementById('os_consent_text');
 
-    const CONSENT_LANG = 'By providing your phone number, you agree to receive text messages and phone calls from Local Brand Builder, including automated messages, missed-call notifications, appointment reminders, review requests, and AI-assisted communications. Message frequency varies. Message and data rates may apply. Reply STOP to opt out. View our Privacy Policy and Terms of Service.';
+    const CONSENT_LANG = 'By checking this box, you agree to receive text messages and phone calls from Local Brand Builder, including automated messages, missed-call notifications, appointment reminders, review requests, and AI-assisted communications. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our Privacy Policy and Terms of Service. Consent is not a condition of purchase.';
 
     if (form && status) {
       form.addEventListener('submit', async (e) => {
@@ -410,21 +410,18 @@ const faqSchema = {
         const btn = form.querySelector('button[type="submit"]');
         const originalText = btn.textContent;
 
-        if (consentCheckbox && !consentCheckbox.checked) {
-          status.textContent = 'Please agree to receive text messages to continue.';
-          status.className = 'os-form-status os-form-error';
-          return;
-        }
-
         btn.textContent = 'Signing up...';
         btn.disabled = true;
         status.textContent = '';
         status.className = 'os-form-status';
 
-        // Populate hidden consent fields
-        if (consentTimestampField && consentTextField) {
+        // Populate hidden consent fields only when checkbox is checked
+        if (consentCheckbox && consentCheckbox.checked && consentTimestampField && consentTextField) {
           consentTimestampField.value = new Date().toISOString();
           consentTextField.value = CONSENT_LANG;
+        } else {
+          consentTimestampField.value = '';
+          consentTextField.value = '';
         }
 
         try {

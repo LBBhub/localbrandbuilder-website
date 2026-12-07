@@ -77,10 +77,9 @@ export async function onRequestPost(context) {
     }
 
     if (!consentTimestamp || !consentText) {
-      return new Response(
-        JSON.stringify({ error: 'SMS consent is required.' }),
-        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-      );
+      // SMS consent not given - still allow signup, just skip consent fields
+      consentTimestamp = '';
+      consentText = '';
     }
 
     // --- Check env ---
@@ -106,14 +105,18 @@ export async function onRequestPost(context) {
       email,
       phone,
       source: 'website-opportunity-saver-form',
-      customFields: [
+    };
+
+    // Only write consent custom fields when consent was given
+    if (consentTimestamp && consentText) {
+      contactPayload.customFields = [
         { key: 'sms_consent_date', field_value: consentTimestamp },
         { key: 'sms_consent_source', field_value: 'https://localbrandbuilder.com/opportunity-saver' },
         { key: 'sms_consent_text', field_value: consentText },
         { key: 'sms_consent_method', field_value: 'checkbox' },
         { key: 'sms_consent_ip', field_value: ip },
-      ],
-    };
+      ];
+    }
 
     const upsertRes = await fetch(`${GHL_BASE}/contacts/upsert`, {
       method: 'POST',
