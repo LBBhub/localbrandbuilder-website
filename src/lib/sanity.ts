@@ -51,6 +51,7 @@ export async function getPostBySlug(slug: string) {
         publishedAt,
         excerpt,
         body,
+        "faqs": faqs[]{ question, answer },
         "category": category->title,
         "categorySlug": category->slug.current,
         "imageUrl": mainImage.asset->url,

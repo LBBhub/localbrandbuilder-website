@@ -58,6 +58,31 @@ const breadcrumbSchema = {
   ],
 };
 
+// FAQ schema (only when the post has FAQs entered in Sanity).
+// Answers must match the visible FAQ text in the post body.
+const faqItems = (Array.isArray(post.faqs) ? post.faqs : []).filter(
+  (f: { question?: string; answer?: string }) => f?.question?.trim() && f?.answer?.trim()
+);
+
+const faqSchema = faqItems.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqItems.map((f: { question: string; answer: string }) => ({
+        '@type': 'Question',
+        name: f.question.trim(),
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.answer.trim(),
+        },
+      })),
+    }
+  : null;
+
+const jsonLdSchemas = faqSchema
+  ? [articleSchema, breadcrumbSchema, faqSchema]
+  : [articleSchema, breadcrumbSchema];
+
 // Simple portable text renderer (converts Sanity blocks to HTML)
 function renderBody(blocks: any[]): string {
   if (!blocks || !Array.isArray(blocks)) return '';
@@ -105,7 +130,7 @@ const bodyHtml = renderBody(post.body);
   page="blog"
   ogImage={post.imageUrl || 'https://localbrandbuilder.com/images/og-blog.png'}
   ogType="article"
-  jsonLd={[articleSchema, breadcrumbSchema]}
+  jsonLd={jsonLdSchemas}
 >
 
   <!-- Breadcrumb -->

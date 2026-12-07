@@ -114,6 +114,39 @@ export default {
       ],
     },
     {
+      name: 'faqs',
+      title: 'FAQs (for FAQ schema)',
+      type: 'array',
+      description:
+        'Optional. Question and answer pairs that become FAQPage schema. Each answer must match the visible FAQ text in the post body word for word, or Google can ignore the markup.',
+      of: [
+        {
+          type: 'object',
+          name: 'faq',
+          title: 'FAQ',
+          fields: [
+            {
+              name: 'question',
+              title: 'Question',
+              type: 'string',
+              validation: (Rule: any) => Rule.required(),
+            },
+            {
+              name: 'answer',
+              title: 'Answer',
+              type: 'text',
+              rows: 4,
+              description: 'Plain text only. Must match the visible answer on the page.',
+              validation: (Rule: any) => Rule.required(),
+            },
+          ],
+          preview: {
+            select: { title: 'question', subtitle: 'answer' },
+          },
+        },
+      ],
+    },
+    {
       name: 'seoTitle',
       title: 'SEO Title',
       type: 'string',
