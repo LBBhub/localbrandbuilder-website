@@ -18,7 +18,7 @@ interface Props {
 const {
   title,
   description,
-  canonical = Astro.url.href.replace(/\/$/, ''),
+  canonical = Astro.url.href.endsWith('/') ? Astro.url.href : Astro.url.href + '/',
   ogImage = `${Astro.site}images/og-default.png`,
   ogType = 'website',
   noindex = false,

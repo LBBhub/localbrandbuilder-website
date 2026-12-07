@@ -29,7 +29,7 @@ const posts = await getBlogPosts();
               ? new Date(post.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
               : '';
             return (
-              <a href={`/blog/${post.slug}`} class="card blog-card">
+              <a href={`/blog/${post.slug}/`} class="card blog-card">
                 <div
                   class="blog-card__image"
                   style={post.imageUrl

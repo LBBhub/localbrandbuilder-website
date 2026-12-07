@@ -7,7 +7,7 @@ export default defineConfig({
   output: 'static',
   adapter: cloudflare(),
   site: 'https://localbrandbuilder.com',
-  trailingSlash: 'never',
+  trailingSlash: 'always',
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/api/'),

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found | Local Brand Builder" description="That page does not exist. Head back to the Local Brand Builder homepage or the blog." page="404" noindex={true}>
+  <section class="nf section section--dark">
+    <div class="container text-center">
+      <span class="section-label">404</span>
+      <h1>That page does not exist.</h1>
+      <p class="mx-auto">The link may be old or mistyped. Try one of these instead.</p>
+      <p class="nf-links">
+        <a href="/">Home</a>
+        <a href="/blog/">Blog</a>
+        <a href="/opportunity-saver/">Opportunity Saver</a>
+        <a href="/cheat-sheet/">AI Cheat Sheet</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-top: 160px; padding-bottom: var(--section-pad-y); background: var(--gradient-hero); }
+  .nf h1 { color: var(--white); margin-bottom: 12px; }
+  .nf p { color: var(--text-on-dark-muted); font-size: 18px; }
+  .nf-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 24px; }
+  .nf-links a { color: var(--white); text-decoration: underline; text-underline-offset: 3px; }
+</style>
