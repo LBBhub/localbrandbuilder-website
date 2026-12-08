@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+// One place for the PDF location. The file name stays the same when the PDF is replaced.
+const CHEAT_SHEET_PDF = '/downloads/ai-cheat-sheet.pdf';
 ---
 
 <Base title="Free AI Cheat Sheet | Local Brand Builder" description="Download the free AI cheat sheet for home service businesses. Practical tips to put AI to work in your business today." page="cheat-sheet" ogImage="https://localbrandbuilder.com/images/og-cheat-sheet.png">
@@ -51,6 +53,10 @@ import Base from '../layouts/Base.astro';
           <button type="submit" class="btn btn--teal btn--lg cs-submit-btn">Send Me the Cheat Sheet</button>
           <p class="cs-privacy-note">We respect your inbox. No spam, unsubscribe anytime.</p>
           <p class="cs-form-status" id="form-status" aria-live="polite"></p>
+          <div class="cs-download" id="cs-download" hidden>
+            <a class="btn btn--teal btn--lg cs-download-btn" href={CHEAT_SHEET_PDF} target="_blank" rel="noopener">Download the Cheat Sheet (PDF)</a>
+            <p class="cs-download-note">A copy is also on its way to your inbox.</p>
+          </div>
         </form>
       </div>
 
@@ -104,6 +110,7 @@ import Base from '../layouts/Base.astro';
   <script>
     const form = document.getElementById('cheat-sheet-form');
     const status = document.getElementById('form-status');
+    const downloadBox = document.getElementById('cs-download');
     const phoneInput = document.getElementById('phone');
     const consentWrap = document.getElementById('consent-wrap');
     const consentCheckbox = document.getElementById('sms_consent');
@@ -164,10 +171,15 @@ import Base from '../layouts/Base.astro';
           const result = await res.json();
 
           if (res.ok && result.success) {
-            status.textContent = 'Check your email for the AI Cheat Sheet.';
+            status.textContent = 'You are in.';
+            const formHeading = document.querySelector('.cs-form-heading');
+            if (formHeading) formHeading.textContent = 'Your cheat sheet is ready.';
             status.classList.add('cs-form-success');
             form.reset();
             consentWrap.style.display = 'none';
+            if (downloadBox) downloadBox.hidden = false;
+            // Swap the form for the download button so nobody submits twice
+            form.querySelectorAll('.cs-form-field, .cs-submit-btn, .cs-privacy-note').forEach((el) => { el.style.display = 'none'; });
           } else {
             status.textContent = result.error || 'Something went wrong. Please try again.';
             status.classList.add('cs-form-error');
@@ -423,5 +435,31 @@ import Base from '../layouts/Base.astro';
   .cs-form-error {
     color: #e53e3e;
     font-weight: 500;
+  }
+
+  /* Download button shown after a successful signup */
+  .cs-form-status.cs-form-success {
+    text-align: center;
+    font-size: 17px;
+  }
+
+  .cs-download {
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  .cs-download[hidden] {
+    display: none;
+  }
+
+  .cs-download-btn {
+    width: 100%;
+  }
+
+  .cs-download-note {
+    font-size: 13px;
+    color: var(--gray-400);
+    margin-top: 10px;
+    max-width: 100%;
   }
 </style>
