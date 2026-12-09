@@ -5,14 +5,42 @@ import { createClient } from '@sanity/client';
  *
  * Project: Local Brand Builder
  * Project ID: re56mmzb
- * Dataset: production
+ * Dataset: production (PRIVATE, so every request must send a token)
+ *
+ * SANITY_TOKEN is set as a secret build variable on the Cloudflare Pages project.
+ * A read-only (Viewer) token is enough for this site.
  */
+const nodeEnv = typeof process !== 'undefined' ? process.env : ({} as Record<string, string | undefined>);
+const token: string | undefined = (import.meta as any).env?.SANITY_TOKEN || nodeEnv.SANITY_TOKEN;
+
+// True for any production build (npm run build), which is what Cloudflare Pages runs.
+// Local dev (astro dev) is not a production build, so it still works without a token.
+const isProdBuild = Boolean((import.meta as any).env?.PROD);
+
+if (isProdBuild && !token) {
+  // Fail the build loudly. A silent empty result would publish a blog with no posts
+  // and drop every post from the sitemap (this happened on 2026-12-08).
+  throw new Error('SANITY_TOKEN is missing. The production dataset is private. Add it as a secret build variable in Cloudflare Pages.');
+}
+
 export const sanityClient = createClient({
   projectId: 're56mmzb',
   dataset: 'production',
   apiVersion: '2026-11-30',
-  useCdn: true,
+  // Private datasets are read from the live API with a token. The CDN is not used.
+  useCdn: false,
+  token,
 });
+
+/**
+ * In a production build, a failed Sanity request must stop the build so the last good
+ * deployment stays live. In local dev it logs and falls back so the dev server still works.
+ */
+function onSanityError(err: unknown, fallback: any) {
+  if (isProdBuild) throw err;
+  console.error('Sanity fetch error:', err);
+  return fallback;
+}
 
 /**
  * Fetch all published blog posts, newest first.
@@ -33,8 +61,7 @@ export async function getBlogPosts() {
       }
     `);
   } catch (err) {
-    console.error('Sanity fetch error:', err);
-    return [];
+    return onSanityError(err, []);
   }
 }
 
@@ -61,8 +88,7 @@ export async function getPostBySlug(slug: string) {
       }
     `, { slug });
   } catch (err) {
-    console.error('Sanity fetch error:', err);
-    return null;
+    return onSanityError(err, null);
   }
 }
 
@@ -77,8 +103,7 @@ export async function getAllPostSlugs() {
       }
     `);
   } catch (err) {
-    console.error('Sanity fetch error:', err);
-    return [];
+    return onSanityError(err, []);
   }
 }
 
@@ -96,7 +121,6 @@ export async function getCategories() {
       }
     `);
   } catch (err) {
-    console.error('Sanity fetch error:', err);
-    return [];
+    return onSanityError(err, []);
   }
 }
