@@ -33,6 +33,13 @@ export const sanityClient = createClient({
 });
 
 /**
+ * The production dataset is shared by more than one client site. Each post has a `site` field
+ * ("lbb", "awd", ...). This site reads only its own posts. Posts with no site set count as LBB,
+ * so older posts keep working until they are labeled.
+ */
+const SITE_FILTER = '(site == "lbb" || !defined(site))';
+
+/**
  * In a production build, a failed Sanity request must stop the build so the last good
  * deployment stays live. In local dev it logs and falls back so the dev server still works.
  */
@@ -48,7 +55,7 @@ function onSanityError(err: unknown, fallback: any) {
 export async function getBlogPosts() {
   try {
     return await sanityClient.fetch(`
-      *[_type == "post" && !(_id in path("drafts.**"))] | order(publishedAt desc) {
+      *[_type == "post" && ${SITE_FILTER} && !(_id in path("drafts.**"))] | order(publishedAt desc) {
         _id,
         title,
         "slug": slug.current,
@@ -71,7 +78,7 @@ export async function getBlogPosts() {
 export async function getPostBySlug(slug: string) {
   try {
     return await sanityClient.fetch(`
-      *[_type == "post" && slug.current == $slug && !(_id in path("drafts.**"))][0] {
+      *[_type == "post" && ${SITE_FILTER} && slug.current == $slug && !(_id in path("drafts.**"))][0] {
         _id,
         title,
         "slug": slug.current,
@@ -98,7 +105,7 @@ export async function getPostBySlug(slug: string) {
 export async function getAllPostSlugs() {
   try {
     return await sanityClient.fetch(`
-      *[_type == "post" && !(_id in path("drafts.**"))]{
+      *[_type == "post" && ${SITE_FILTER} && !(_id in path("drafts.**"))]{
         "slug": slug.current
       }
     `);
