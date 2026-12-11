@@ -389,7 +389,7 @@ const faqSchema = {
           <div class="os-consent-wrap os-consent-wrap--optional">
             <label class="os-consent-label">
               <input type="checkbox" id="os_marketing_consent" name="marketing_consent" class="os-consent-checkbox">
-              <span class="os-consent-text"><strong>Optional:</strong> I also agree to receive marketing messages from Local Brand Builder, including promotional offers, tips, and product updates. This is separate from service messages above. Reply STOP to opt out at any time.</span>
+              <span class="os-consent-text"><strong>Optional:</strong> I also agree to receive marketing text messages from Local Brand Builder, including promotional offers, tips, and product updates. This is separate from the service messages above. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. Consent is not a condition of purchase.</span>
             </label>
           </div>
           <input type="hidden" id="os_consent_timestamp" name="consent_timestamp">
@@ -416,7 +416,7 @@ const faqSchema = {
     const marketingConsentTextField = document.getElementById('os_marketing_consent_text');
 
     const SERVICE_CONSENT_LANG = 'By checking this box, I agree to receive automated service messages from Local Brand Builder, including missed-call follow-up texts, appointment reminders, and review requests. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our Privacy Policy and Terms of Service. Consent is not a condition of purchase.';
-    const MARKETING_CONSENT_LANG = 'Optional: I also agree to receive marketing messages from Local Brand Builder, including promotional offers, tips, and product updates. This is separate from service messages above. Reply STOP to opt out at any time.';
+    const MARKETING_CONSENT_LANG = 'Optional: I also agree to receive marketing text messages from Local Brand Builder, including promotional offers, tips, and product updates. This is separate from the service messages above. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. Consent is not a condition of purchase.';
 
     if (form && status) {
       form.addEventListener('submit', async (e) => {

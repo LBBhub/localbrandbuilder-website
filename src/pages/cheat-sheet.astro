@@ -45,7 +45,7 @@ const CHEAT_SHEET_PDF = '/downloads/ai-cheat-sheet.pdf';
           <div class="cs-consent-wrap" id="consent-wrap" style="display:none;">
             <label class="cs-consent-label">
               <input type="checkbox" id="sms_consent" name="sms_consent" class="cs-consent-checkbox">
-              <span class="cs-consent-text">By checking this box, you agree to receive text messages from Local Brand Builder, including automated messages and AI-assisted communications. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>. Consent is not a condition of purchase.</span>
+              <span class="cs-consent-text">Optional: I agree to receive marketing text messages from Local Brand Builder, including promotional offers, tips, and product updates, which may be automated or AI-assisted. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>. Consent is not a condition of purchase.</span>
             </label>
           </div>
           <input type="hidden" id="consent_timestamp" name="consent_timestamp">
@@ -128,7 +128,7 @@ const CHEAT_SHEET_PDF = '/downloads/ai-cheat-sheet.pdf';
       });
     }
 
-    const CONSENT_LANG = 'By checking this box, you agree to receive text messages from Local Brand Builder, including automated messages and AI-assisted communications. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our Privacy Policy and Terms of Service. Consent is not a condition of purchase.';
+    const CONSENT_LANG = 'Optional: I agree to receive marketing text messages from Local Brand Builder, including promotional offers, tips, and product updates, which may be automated or AI-assisted. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our Privacy Policy and Terms of Service. Consent is not a condition of purchase.';
 
     if (form && status) {
       form.addEventListener('submit', async (e) => {
@@ -138,12 +138,8 @@ const CHEAT_SHEET_PDF = '/downloads/ai-cheat-sheet.pdf';
 
         const hasPhone = phoneInput && phoneInput.value.trim().length > 0;
 
-        // If phone is provided, consent checkbox must be checked
-        if (hasPhone && consentCheckbox && !consentCheckbox.checked) {
-          status.textContent = 'Please agree to receive text messages to continue.';
-          status.className = 'cs-form-status cs-form-error';
-          return;
-        }
+        // Marketing text consent is optional. A phone number alone does not opt anyone in.
+        const hasConsent = hasPhone && consentCheckbox && consentCheckbox.checked;
 
         btn.textContent = 'Sending...';
         btn.disabled = true;
@@ -151,7 +147,7 @@ const CHEAT_SHEET_PDF = '/downloads/ai-cheat-sheet.pdf';
         status.className = 'cs-form-status';
 
         // Populate hidden consent fields
-        if (hasPhone && consentTimestampField && consentTextField) {
+        if (hasConsent && consentTimestampField && consentTextField) {
           consentTimestampField.value = new Date().toISOString();
           consentTextField.value = CONSENT_LANG;
         }

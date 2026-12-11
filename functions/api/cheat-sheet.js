@@ -77,14 +77,6 @@ export async function onRequestPost(context) {
       });
     }
 
-    // If phone is provided, consent is required
-    if (phone && (!consentTimestamp || !consentText)) {
-      return new Response(
-        JSON.stringify({ error: 'SMS consent is required when providing a phone number.' }),
-        { status: 400, headers: { 'Content-Type': 'application/json', ...corsHeaders } }
-      );
-    }
-
     const token = env.HIGHLEVEL_LBB_TOKEN;
     const locationId = env.HIGHLEVEL_LOCATION_ID;
 
@@ -108,15 +100,17 @@ export async function onRequestPost(context) {
       source: 'website-cheat-sheet-form',
     };
 
-    // Add phone + consent custom fields only when phone is provided
+    // Phone is stored when provided. Marketing consent is stored only when the optional box was checked.
     if (phone) {
       contactPayload.phone = phone;
+    }
+    const hasMarketingConsent = Boolean(phone && consentTimestamp && consentText);
+    if (hasMarketingConsent) {
       contactPayload.customFields = [
-        { key: 'sms_consent_date', field_value: consentTimestamp },
-        { key: 'sms_consent_source', field_value: 'https://localbrandbuilder.com/cheat-sheet' },
-        { key: 'sms_consent_text', field_value: consentText },
-        { key: 'sms_consent_method', field_value: 'checkbox' },
-        { key: 'sms_consent_ip', field_value: ip },
+        { key: 'sms_marketing_consent_date', field_value: consentTimestamp },
+        { key: 'sms_marketing_consent_source', field_value: 'https://localbrandbuilder.com/cheat-sheet' },
+        { key: 'sms_marketing_consent_text', field_value: consentText },
+        { key: 'sms_marketing_consent_method', field_value: 'checkbox' },
       ];
     }
 
@@ -140,7 +134,7 @@ export async function onRequestPost(context) {
         await fetch(`${GHL_BASE}/contacts/${contactId}/tags`, {
           method: 'POST',
           headers: ghlHeaders(token),
-          body: JSON.stringify({ tags: ['cheat-sheet', 'lead-magnet', 'website'] }),
+          body: JSON.stringify({ tags: hasMarketingConsent ? ['cheat-sheet', 'lead-magnet', 'website', 'marketing-consent'] : ['cheat-sheet', 'lead-magnet', 'website'] }),
         });
       } catch (tagErr) {
         console.error('Add tags error:', tagErr);
