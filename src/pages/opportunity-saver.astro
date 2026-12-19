@@ -463,14 +463,9 @@ const faqSchema = {
           const result = await res.json();
 
           if (res.ok && result.success) {
-            // Send the visitor on to the checkout, carrying their details so they do not retype.
-            const params = new URLSearchParams({
-              first_name: data.first_name || '',
-              last_name: data.last_name || '',
-              email: data.email || '',
-              phone: data.phone || '',
-            });
-            const checkoutUrl = CHECKOUT_URL + '?' + params.toString();
+            // Send the visitor on to the checkout. The checkout form does not read URL parameters,
+            // so no personal details go in the URL.
+            const checkoutUrl = CHECKOUT_URL;
             status.textContent = 'You are in. One more step: finish your free trial. ';
             const link = document.createElement('a');
             link.href = checkoutUrl;
