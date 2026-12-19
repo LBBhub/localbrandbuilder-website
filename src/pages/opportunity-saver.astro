@@ -415,6 +415,8 @@ const faqSchema = {
     const marketingConsentTimestampField = document.getElementById('os_marketing_consent_timestamp');
     const marketingConsentTextField = document.getElementById('os_marketing_consent_text');
 
+    const CHECKOUT_URL = 'https://mybookingatm.com/opp-saver';
+
     const SERVICE_CONSENT_LANG = 'By checking this box, I agree to receive automated service messages from Local Brand Builder, including missed-call follow-up texts, appointment reminders, and review requests. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. View our Privacy Policy and Terms of Service. Consent is not a condition of purchase.';
     const MARKETING_CONSENT_LANG = 'Optional: I also agree to receive marketing text messages from Local Brand Builder, including promotional offers, tips, and product updates. This is separate from the service messages above. Message frequency varies. Msg & data rates may apply. Reply STOP to cancel. Reply HELP for help. Consent is not a condition of purchase.';
 
@@ -461,9 +463,22 @@ const faqSchema = {
           const result = await res.json();
 
           if (res.ok && result.success) {
-            status.textContent = 'You are signed up! Redirecting...';
+            // Send the visitor on to the checkout, carrying their details so they do not retype.
+            const params = new URLSearchParams({
+              first_name: data.first_name || '',
+              last_name: data.last_name || '',
+              email: data.email || '',
+              phone: data.phone || '',
+            });
+            const checkoutUrl = CHECKOUT_URL + '?' + params.toString();
+            status.textContent = 'You are in. One more step: finish your free trial. ';
+            const link = document.createElement('a');
+            link.href = checkoutUrl;
+            link.textContent = 'Continue to checkout';
+            status.appendChild(link);
             status.classList.add('os-form-success');
             form.reset();
+            setTimeout(() => { window.location.href = checkoutUrl; }, 1500);
           } else {
             status.textContent = result.error || 'Something went wrong. Please try again.';
             status.classList.add('os-form-error');
